@@ -11,8 +11,8 @@ window.CARD = {
   partnerOneParentage: "Binti Yusri",
   partnerTwoParentage: "Bin Ahmad Shamsul",
 
-  verse: "Dan Kami menciptakan kamu berpasang-pasangan",
-  verseSource: "Surah An-Naba' [78:8]",
+  verse: "...dan dijadikanNya di antara kamu (suami isteri) perasaan kasih sayang dan belas kasihan.",
+  verseSource: "Surah Ar-Ruum (30:21)",
   prayer: "Berkatilah majlis perkahwinan mereka. Satukanlah hati kedua mempelai ini seperti mana Engkau satukan hati Adam & Hawa dan seperti Engkau satukan hati Muhammad S.A.W & Siti Khadijah. Semoga Allah S.W.T memberkati mereka serta menghimpunkan mereka kebaikan dan keberkatan didunia dan diakhirat.",
 
   programme: [
@@ -33,9 +33,9 @@ window.CARD = {
   // Numbers may be written the Malaysian way (019...) or in full (+6019...); the WhatsApp link needs the country code.
   countryCode: "60",
   contacts: [
+    { name: "Yusri", role: "Bapa Pengantin", phone: "0133421234" },    // empty phone = shown greyed out
+    { name: "Norizan", role: "Ibu Pengantin", phone: "0133427150" },
     { name: "Syazwani", role: "Pengantin Perempuan", phone: "0193211425" },
-    { name: "Shamil", role: "Pengantin Lelaki", phone: "0195001806" },
-    { name: "Nama Kenalan 3", role: "Keluarga", phone: "" },     // empty phone = shown greyed out
   ],
 
   // RSVP: paste the link of your Google Form here. Empty = guests see "will be shared soon".

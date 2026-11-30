@@ -22,9 +22,10 @@
     main.addEventListener("scroll", updateCorners, { passive: true });
     updateCorners();
 
-    // ---- Song: the round button only appears when music.mp3 is really there ---------------------------------------
+    // ---- Song: the round button (pause / play) is always there, unless the song file cannot be loaded -----------------
     if (audio && btn) {
-        fetch("music.mp3", { method: "HEAD" }).then(r => { if (r.ok) btn.hidden = false; }).catch(() => { });
+        audio.addEventListener("error", () => { btn.hidden = true; });
+        audio.volume = 0.5;             // half volume (0 to 1). iPhones ignore this and always use the phone's own volume.
         const sync = () => { btn.classList.toggle("on", !audio.paused); btn.setAttribute("aria-pressed", String(!audio.paused)); };
         audio.addEventListener("play", sync);
         audio.addEventListener("pause", sync);
@@ -55,35 +56,43 @@
     }, { passive: false });
 
     // ---- Slow auto-scroll ------------------------------------------------------------------------------------------
-    // Starts a few seconds after the invitation is opened and stops for good at the first touch, wheel, key or click of the
-    // visitor, when a pop-up opens, or at the end of the card.
+    // Starts a few seconds after the invitation is opened. A touch, wheel, key or click of the visitor pauses it, and it picks
+    // up again once the visitor has been still for AUTO_IDLE (scrolling by hand keeps it paused). It also waits while a
+    // pop-up is open, and stops at the end of the card; scrolling back up from the end starts it again.
     const AUTO_SPEED = 42;          // pixels per second
     const AUTO_DELAY = 3500;        // ms after the tap on "Buka Jemputan": curtains (about 2s) plus a moment on the cover
-    let autoOn = false, autoLast = 0, autoFrac = 0;
-    const autoEvents = ["wheel", "touchstart", "pointerdown", "keydown"];
-    const autoStop = () => {
-        autoOn = false;
-        for (const ev of autoEvents) document.removeEventListener(ev, autoStop, true);
-    };
+    const AUTO_IDLE = 3000;         // ms of stillness before it carries on
+    let autoReady = false, autoOn = false, autoLast = 0, autoFrac = 0, autoTimer = 0;
+    const atBottom = () => main.scrollTop + main.clientHeight >= main.scrollHeight - 1;
     const autoTick = t => {
         if (!autoOn) return;
-        if (document.querySelector(".backdrop")) return autoStop();
+        if (document.querySelector(".backdrop")) { autoOn = false; scheduleResume(); return; }
         autoFrac += AUTO_SPEED * (autoLast ? (t - autoLast) / 1000 : 0);
         autoLast = t;
         const step = Math.floor(autoFrac);
         if (step > 0) {
             autoFrac -= step;
-            const before = main.scrollTop;
             main.scrollBy({ top: step, behavior: "instant" });
-            if (main.scrollTop === before) return autoStop();     // reached the bottom
+            if (atBottom()) { autoOn = false; return; }           // reached the end: wait for the visitor to scroll up
         }
         requestAnimationFrame(autoTick);
     };
+    const autoResume = () => {
+        if (!autoReady || autoOn) return;
+        if (document.querySelector(".backdrop")) return scheduleResume();   // a pop-up is open: look again later
+        if (atBottom()) return;
+        autoOn = true; autoLast = 0; autoFrac = 0;
+        requestAnimationFrame(autoTick);
+    };
+    const scheduleResume = () => { clearTimeout(autoTimer); autoTimer = setTimeout(autoResume, AUTO_IDLE); };
+    const autoPause = () => { autoOn = false; if (autoReady) scheduleResume(); };
+    for (const ev of ["wheel", "touchstart", "pointerdown", "keydown"]) document.addEventListener(ev, autoPause, { capture: true, passive: true });
+    // Scrolls that are not ours (a finger still gliding, a wheel, the scrollbar) keep it paused until they stop.
+    main.addEventListener("scroll", () => { if (autoReady && !autoOn) scheduleResume(); }, { passive: true });
     const autoStart = () => {
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        autoOn = true;
-        for (const ev of autoEvents) document.addEventListener(ev, autoStop, { capture: true, passive: true });
-        requestAnimationFrame(autoTick);
+        autoReady = true;
+        autoResume();
     };
 
     // ---- Opening curtains ------------------------------------------------------------------------------------------

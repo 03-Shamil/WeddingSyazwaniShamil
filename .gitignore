@@ -2,3 +2,6 @@
 *.user
 Thumbs.db
 .DS_Store
+
+# the original song file; the site uses its copy, site/music.m4a
+site/Song/

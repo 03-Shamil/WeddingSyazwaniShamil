@@ -109,6 +109,10 @@ html.past-cover .corners { opacity: 1; }
    content and the next. For more space raise min-height (100% = a full screen) and padding. */
 .page:not(.cover) { min-height: 82%; padding-block: 2.5rem; }
 
+/* The last page ends where the scrolling ends, so its centred content would sit low on the screen. Extra space under it
+   lifts the content (it moves up by half of the extra padding). Raise the number to lift it more. */
+.page:last-child { padding-bottom: 13rem; }
+
 /* The cover page keeps the first frame, a full border (frame-classic.jpg, 946x1297):
    the corner ornaments keep their shape and the straight edges stretch. --s scales the slices down for phones. */
 .cover::before {
@@ -152,13 +156,17 @@ html.js .page.visible > :nth-child(n+6) { transition-delay: 1s; }
 
 /* Music button */
 .music {
-    position: fixed; top: .75rem; right: max(.75rem, calc(50% - 260px + .75rem)); z-index: 60;
+    /* bottom right, above the corner ornament (82% of the column wide and 460/1024 as tall) so they do not overlap */
+    position: fixed; bottom: calc(var(--tabbar-h) + min(100vw, 520px) * .368 + .6rem); right: max(.9rem, calc(50% - 260px + .9rem)); z-index: 60;
     width: 2.5rem; height: 2.5rem; display: grid; place-items: center; cursor: pointer;
     background: rgba(246, 229, 206, .9); color: var(--accent-dark);
     border: 1px solid var(--line); border-radius: 50%;
 }
 .music svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .music.on { background: var(--accent-dark); color: #fff; animation: spin-glow 3s ease-in-out infinite; }
+/* While the song plays the button shows "pause"; while it is paused, "play". */
+.music .ic-pause, .music:not(.on) .ic-play { display: block; }
+.music:not(.on) .ic-pause, .music.on .ic-play { display: none; }
 @keyframes spin-glow { 50% { box-shadow: 0 0 0 6px rgba(184, 116, 42, .25); } }
 
 /* On wide screens the card stays a phone-sized column instead of stretching. */
