@@ -1,0 +1,277 @@
+:root {
+    --paper: #f6e5ce;   /* the paper colour of the first frame (frame-classic.jpg), so every page matches it */
+    --ink: #5a3a1c;
+    --muted: #9a7a58;
+    --accent: #b8742a;
+    --accent-dark: #8a531a;
+    --line: #e6c9a2;
+    --tabbar-h: 4.25rem;
+    --s: .4;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, "Segoe UI", sans-serif;
+    line-height: 1.5;
+}
+
+body { overflow: hidden; }
+
+/* The pages scroll inside <main>, which stops above the tab bar, so the bar never covers a page. */
+main {
+    height: calc(100vh - var(--tabbar-h));
+    height: calc(100dvh - var(--tabbar-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;           /* no scrollbar over the frame; the pages scroll continuously */
+}
+main::-webkit-scrollbar { display: none; }
+
+/* "Buka Jemputan" opening screen */
+.gate { display: none; }
+/* Two tinted, blurred panels woven like a tikar mengkuang (pandan mat) hide the cover; the button sits on the seam.
+   Opening: the button fades, then the two panels slide out to their own sides, and the gate is removed (card.js).
+   Each panel is three layers: a translucent brown tint, a plain weave of strips turned 45 degrees (::before), and gold
+   diamond motifs on top (::after). Both patterns are small inline SVG tiles. */
+html.js .gate {
+    position: fixed; inset: 0; width: 100%; max-width: 520px; margin: 0 auto; z-index: 200; overflow: hidden;
+    display: grid; place-items: center;
+}
+.curtain {
+    position: absolute; top: 0; bottom: 0; width: 50.5%;      /* a hair of overlap so no seam shows */
+    overflow: hidden;
+    background: rgba(138, 83, 26, .36);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    transition: transform 1.8s cubic-bezier(.6, 0, .2, 1) .25s;
+}
+.curtain::before, .curtain::after { content: ""; position: absolute; }
+.curtain::before {          /* the weave: strips that go over and under, drawn straight then turned 45 degrees */
+    top: 50%; left: 50%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; transform: rotate(45deg);   /* a square big enough to still cover the panel once turned */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect width='24' height='24' fill='rgba(50,25,5,.24)'/%3E%3Crect x='1' y='1' width='10' height='10' fill='rgba(255,228,170,.30)'/%3E%3Crect x='13' y='1' width='10' height='10' fill='rgba(255,228,170,.12)'/%3E%3Crect x='1' y='13' width='10' height='10' fill='rgba(255,228,170,.12)'/%3E%3Crect x='13' y='13' width='10' height='10' fill='rgba(255,228,170,.30)'/%3E%3Cpath d='M1 4.5h10M1 7.5h10M13 16.5h10M13 19.5h10M16.5 1v10M19.5 1v10M4.5 13v10M7.5 13v10' stroke='rgba(50,25,5,.28)' stroke-width='.8'/%3E%3C/svg%3E") 0 0 / 24px 24px;
+}
+.curtain::after {           /* gold diamonds (belah ketupat), nested, repeated across the mat */
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M60 6L114 60L60 114L6 60Z' fill='none' stroke='rgba(255,214,120,.7)' stroke-width='2.5'/%3E%3Cpath d='M60 24L96 60L60 96L24 60Z' fill='none' stroke='rgba(255,214,120,.55)' stroke-width='1.6'/%3E%3Cpath d='M60 42L78 60L60 78L42 60Z' fill='rgba(255,214,120,.5)'/%3E%3C/svg%3E") 0 0 / 120px 120px;
+}
+.curtain.left  { left: 0;  border-right: 3px solid rgba(255, 214, 120, .8); box-shadow: inset -16px 0 22px -12px rgba(40, 20, 0, .5); }
+.curtain.right { right: 0; border-left: 3px solid rgba(255, 214, 120, .8);  box-shadow: inset 16px 0 22px -12px rgba(40, 20, 0, .5); }
+.gate .btn {
+    position: relative; z-index: 1; padding: .9rem 2.2rem; font-size: 1.05rem; letter-spacing: .05em;
+    box-shadow: 0 6px 22px rgba(40, 20, 0, .35); animation: nudge 2.4s ease-in-out infinite; transition: opacity .35s ease;
+}
+@keyframes nudge { 50% { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(40, 20, 0, .4); } }
+.gate.opening { pointer-events: none; }
+.gate.opening .btn { opacity: 0; animation: none; }
+.gate.opening .curtain.left  { transform: translateX(-102%); }
+.gate.opening .curtain.right { transform: translateX(102%); }
+@media (prefers-reduced-motion: reduce) {
+    .curtain { transition: opacity .5s ease; }
+    .gate.opening .curtain.left, .gate.opening .curtain.right { transform: none; opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { main { scroll-behavior: smooth; } }
+
+/* Each page fills the scroll area; the first is the cover artwork. */
+.page {
+    position: relative;
+    min-height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: .6rem;
+    padding: 4rem 2.25rem;
+    text-align: center;
+    background: var(--paper);
+}
+/* The gold corners (frame.png, 1024x1536: an ornament top-left and one bottom-right) are fixed to the screen, above the
+   scrolling pages and below the tab bar, so they stay while the pages move under them. They fade in once the cover has
+   scrolled away (card.js adds html.past-cover) and show again only if you scroll back up to the cover.
+   Each pseudo-element shows one end of the image at the column's width: the top 460px and the bottom 460px. */
+.corners {
+    position: fixed; top: 0; bottom: var(--tabbar-h); left: 0; right: 0; max-width: 520px; margin: 0 auto;
+    z-index: 40; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
+}
+html.past-cover .corners { opacity: 1; }
+.corners::before, .corners::after {
+    content: ""; position: absolute; width: var(--corner-w, 82%); aspect-ratio: 1024 / 460;   /* 100% = the full column width */
+    background: url("frame.png") no-repeat; background-size: 100% auto;
+}
+.corners::before { top: 0; left: 0; background-position: top; }
+.corners::after { bottom: 0; right: 0; background-position: bottom; }
+.page > * { position: relative; z-index: 1; max-width: 30rem; margin: 0; }
+
+/* The pages after the cover are a little shorter than the screen, so there is less empty space between one page's
+   content and the next. For more space raise min-height (100% = a full screen) and padding. */
+.page:not(.cover) { min-height: 82%; padding-block: 2.5rem; }
+
+/* The cover page keeps the first frame, a full border (frame-classic.jpg, 946x1297):
+   the corner ornaments keep their shape and the straight edges stretch. --s scales the slices down for phones. */
+.cover::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border: 1px solid transparent;
+    border-image: url("frame-classic.jpg") 270 340 340 270   /* no "fill": the middle stays the plain paper colour */
+        / calc(270px * var(--s)) calc(340px * var(--s)) calc(340px * var(--s)) calc(270px * var(--s))
+        / 0 stretch;
+}
+
+/* Front of the card: the gold logo (transparent PNG) sits straight on the paper and frame. */
+.cover { padding: 3rem 1.5rem; }
+/* Logo (cover.png is 1202x1308) with the names picture under it: about 1.17 x its width tall in all, so the width follows
+   the free height and nothing is cropped on short screens. */
+.logo { width: min(100%, 26rem, calc((100dvh - var(--tabbar-h) - 14.5rem) * .855)); }
+.walimah { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 2.8rem; line-height: 1.1; color: var(--accent-dark); margin: 0; }
+.logo img { display: block; width: 100%; height: auto; }
+/* margin-top is a % of the logo width: -6% pulls the names up into the empty strip under the divider.
+   The filter deepens the gold to match the Arabic lettering (try .7 for darker, .9 for lighter). */
+.logo .logo-names { width: 64%; margin: -6% 0 0 22.1%; filter: brightness(.8) saturate(1.15); }
+.cover-date { font-family: Georgia, serif; letter-spacing: .35em; color: var(--accent-dark); margin: 0; }
+
+/* Reveal: the content fades in when a page scrolls into view and out again when it leaves (and the cover's frame fades in).
+   Only when JS is running (html.js), so the card is still readable without it. */
+html.js .cover::before { opacity: 0; transform: scale(.94); transition: opacity .9s ease, transform 1.2s ease; }
+html.js .cover.visible::before { opacity: 1; transform: none; }
+html.js .page > * {
+    opacity: 0; transform: translateY(1.5rem);
+    transition: opacity .8s ease, transform .8s ease;
+}
+html.js .page.visible > * { opacity: 1; transform: none; }
+html.js .page.visible > :nth-child(1) { transition-delay: .25s; }
+html.js .page.visible > :nth-child(2) { transition-delay: .4s; }
+html.js .page.visible > :nth-child(3) { transition-delay: .55s; }
+html.js .page.visible > :nth-child(4) { transition-delay: .7s; }
+html.js .page.visible > :nth-child(5) { transition-delay: .85s; }
+html.js .page.visible > :nth-child(n+6) { transition-delay: 1s; }
+@media (prefers-reduced-motion: reduce) {
+    html.js .cover::before, html.js .page > *, .corners { transition: none; transform: none; }
+}
+
+/* Music button */
+.music {
+    position: fixed; top: .75rem; right: max(.75rem, calc(50% - 260px + .75rem)); z-index: 60;
+    width: 2.5rem; height: 2.5rem; display: grid; place-items: center; cursor: pointer;
+    background: rgba(246, 229, 206, .9); color: var(--accent-dark);
+    border: 1px solid var(--line); border-radius: 50%;
+}
+.music svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.music.on { background: var(--accent-dark); color: #fff; animation: spin-glow 3s ease-in-out infinite; }
+@keyframes spin-glow { 50% { box-shadow: 0 0 0 6px rgba(184, 116, 42, .25); } }
+
+/* On wide screens the card stays a phone-sized column instead of stretching. */
+html { background: #ead7bb; }
+body { background: transparent; }
+main { max-width: 520px; margin: 0 auto; background: var(--paper); box-shadow: 0 0 40px rgba(90, 58, 28, .18); }
+.tabbar { max-width: 520px; margin: 0 auto; }
+
+.label { text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; color: var(--muted); }
+.lead { font-family: Georgia, serif; font-size: 1.25rem; }
+.big { font-family: "Times New Roman", Times, serif; font-size: 2.6rem; line-height: 1.1; color: var(--accent-dark); }
+.big small { font-size: 1.1rem; color: var(--muted); }
+.names { font-family: Georgia, serif; font-size: 1.6rem; color: var(--accent-dark); font-style: italic; }
+.names.small { font-size: 1.1rem; font-style: normal; }
+/* Cursive for the bride and groom: Great Vibes (SIL Open Font License), served from /fonts so nothing loads from outside. */
+@font-face {
+    font-family: "Great Vibes"; src: url("fonts/GreatVibes-Regular.ttf") format("truetype");
+    font-weight: 400; font-style: normal; font-display: swap;
+}
+.names:not(.small), .parentage { font-family: "Great Vibes", "Brush Script MT", cursive; font-style: normal; font-size: 2.3rem; }
+
+/* "Binti ..." / "Bin ...": exactly the style of the names above them, and set close under each name. */
+.parentage { color: var(--accent-dark); }
+.names, .parentage, .amp { line-height: 1.2; }
+.page > .parentage { margin-top: -.35rem; }
+.page > .amp { margin-block: -.15rem; }
+.host-amp { font-style: italic; color: var(--accent); }
+.amp { font-family: Georgia, serif; font-size: 1.6rem; color: var(--accent); font-style: italic; }
+.verse { font-style: italic; color: var(--muted); }
+.item { line-height: 1.35; }
+
+/* Programme: each item has a dot above it and a thin line joins one item to the next. */
+.timeline { display: flex; flex-direction: column; align-items: center; }
+.timeline .item { position: relative; margin: 0; padding-top: 1.1rem; }
+.timeline .item::before {
+    content: ""; position: absolute; top: 0; left: 50%; width: 9px; height: 9px; transform: translateX(-50%);
+    border: 2px solid var(--accent); border-radius: 50%; background: var(--paper);
+}
+.timeline .tl-line { width: 1px; height: 2.6rem; margin: .3rem 0 0; background: linear-gradient(var(--accent), var(--line)); }
+.prayer { font-family: Georgia, serif; font-size: 1rem; line-height: 1.7; }
+/* "Ya Allah": the prayer's own serif, a little larger as its heading (set font-size to 1rem to make it the same size). */
+.prayer-title { font-family: Georgia, serif; font-size: 1.25rem; line-height: 1.7; }
+
+.divider { display: flex; align-items: center; gap: .75rem; width: 12rem; color: var(--accent); font-size: .6rem; margin: .6rem 0; }
+.divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+
+.countdown { display: flex; gap: .75rem; justify-content: center; }
+.countdown div { display: grid; min-width: 4rem; padding: .6rem .4rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.countdown strong { font-family: "Times New Roman", Times, serif; font-size: 1.8rem; color: var(--accent-dark); }
+.countdown span { font-size: .75rem; color: var(--muted); }
+.today { font-size: 1.3rem; color: var(--accent-dark); }
+
+
+.tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--tabbar-h);
+    display: flex; background: var(--accent-dark); color: #fff;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+    flex: 1; display: grid; place-content: center; justify-items: center; gap: .15rem;
+    background: none; border: 0; color: inherit; font: inherit; font-size: .8rem; cursor: pointer;
+}
+.tabbar button:hover { background: rgba(255, 255, 255, .08); }
+.tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Pop-ups */
+.backdrop {
+    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem;
+    background: rgba(60, 35, 10, .35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    overflow-y: auto;
+}
+.modal {
+    width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto;
+    background: #fff; border-radius: 18px; padding: 1.5rem; box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+    display: grid; gap: 1rem;
+}
+.modal h2 { margin: 0; text-align: center; font-size: 1.3rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.muted { color: var(--muted); margin: 0; font-size: .95rem; }
+.center { text-align: center; }
+
+.row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .8rem 1rem; border: 1px solid var(--accent-dark); border-radius: 10px;
+    background: #fdf3e6; color: var(--accent-dark); text-decoration: none; font-weight: 600;
+}
+.row .who { display: grid; gap: .1rem; }
+.row .who small { font-weight: 400; color: var(--muted); }
+.row.off { opacity: .55; border-color: var(--line); font-weight: 400; }
+.place { display: grid; gap: .5rem; text-align: center; }
+.place .row { text-align: left; }
+
+.btn {
+    font: inherit; font-weight: 600; cursor: pointer; padding: .8rem 1rem; border-radius: 10px;
+    background: var(--accent-dark); color: #fff; border: 1px solid var(--accent-dark);
+}
+.btn.outline { background: #fdf3e6; color: var(--accent-dark); }
+.btn:disabled { opacity: .6; cursor: default; }
+
+/* Calendar */
+.cal { border: 1px solid var(--line); border-radius: 12px; background: #fdf8f0; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+.pill { background: #f6e3c8; color: var(--accent-dark); border-radius: 999px; padding: .15rem .8rem; font-size: .9rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; padding: .6rem; gap: .2rem; }
+.dow { font-size: .8rem; font-weight: 600; color: var(--muted); padding: .3rem 0; }
+.day { padding: .4rem 0; border-radius: 8px; }
+.day.other { color: #cdbba4; }
+.day.wedding { background: var(--accent-dark); color: #fff; font-weight: 700; }
+.when-date { margin: 0; text-align: center; font-size: 1.4rem; }
+
+
+/* A link that looks like the main button (the RSVP form link) */
+a.btn { display: block; text-align: center; text-decoration: none; }
+
+/* The hidden attribute must win over the display set on .music */
+[hidden] { display: none !important; }
+.modal:focus { outline: none; }
