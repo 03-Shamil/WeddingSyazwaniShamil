@@ -3,7 +3,7 @@
 window.CARD = {
   partnerOne: "Nur Syazwani",
   partnerTwo: "Ahmad Shamil",
-  date: "2027-01-17T11:30:00",
+  date: "2027-01-17T11:00:00",
   utcOffsetHours: 8,                    // Malaysia time, used for the countdown and the calendar file
   timeZoneId: "Asia/Kuala_Lumpur",      // the same zone by name, for the Google Calendar button
 
@@ -16,15 +16,15 @@ window.CARD = {
   prayer: "Berkatilah majlis perkahwinan mereka. Satukanlah hati kedua mempelai ini seperti mana Engkau satukan hati Adam & Hawa dan seperti Engkau satukan hati Muhammad S.A.W & Siti Khadijah. Semoga Allah S.W.T memberkati mereka serta menghimpunkan mereka kebaikan dan keberkatan didunia dan diakhirat.",
 
   programme: [
-    { time: "11:30 AM", title: "Ketibaan Tetamu" },
-    { time: "12:30 PM", title: "Ketibaan Pengantin" },
-    { time: "3:30 PM", title: "Majlis Bersurai" },
+    { time: "11:00 AM", title: "Ketibaan Tetamu" },
+    { time: "12:00 PM", title: "Ketibaan Pengantin" },
+    { time: "4:00 PM", title: "Majlis Bersurai" },
   ],
 
   event: {
     name: "Majlis Perkahwinan",
-    startsAt: "2027-01-17T11:30:00",
-    endsAt: "2027-01-17T15:30:00",
+    startsAt: "2027-01-17T11:00:00",
+    endsAt: "2027-01-17T16:00:00",
     venue: "Meranti Garden",
     address: "Lot 6371 Lorong Mughni, Off, Jalan Meranti, Kampung Bukit Kapar, Selangor, 42200 Kapar, Selangor",
     mapUrl: "",                         // optional: paste a Google Maps share link to use it for the Google Maps button
