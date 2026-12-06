@@ -186,7 +186,7 @@ main { max-width: 520px; margin: 0 auto; background: var(--paper); box-shadow: 0
     font-family: "Great Vibes"; src: url("fonts/GreatVibes-Regular.ttf") format("truetype");
     font-weight: 400; font-style: normal; font-display: swap;
 }
-.names:not(.small), .parentage { font-family: "Great Vibes", "Brush Script MT", cursive; font-style: normal; font-size: 2.3rem; }
+.names:not(.small), .parentage { font-family: "Allura", "Great Vibes", "Brush Script MT", cursive; font-style: normal; font-size: 2.9rem; }
 
 /* "Binti ..." / "Bin ...": exactly the style of the names above them, and set close under each name. */
 .parentage { color: var(--accent-dark); }
@@ -233,16 +233,21 @@ main { max-width: 520px; margin: 0 auto; background: var(--paper); box-shadow: 0
 .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pop-ups */
+/* The pop-up is a panel glued to the tab bar: it stops exactly where the bar starts, so the bar stays visible and
+   tappable (tapping another tab swaps the panel), and it slides up from the bar. */
 .backdrop {
-    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 1rem;
+    position: fixed; top: 0; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    max-width: 520px; margin: 0 auto; z-index: 100; display: flex; align-items: flex-end; justify-content: center;
     background: rgba(60, 35, 10, .35); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    overflow-y: auto;
 }
 .modal {
-    width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto;
-    background: #fff; border-radius: 18px; padding: 1.5rem; box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+    width: 100%; max-height: 100%; overflow-y: auto;
+    background: #fff; border-radius: 18px 18px 0 0; padding: 1.5rem; box-shadow: 0 -6px 30px rgba(0, 0, 0, .22);
     display: grid; gap: 1rem;
+    animation: sheet-up .28s ease-out;
 }
+@keyframes sheet-up { from { transform: translateY(2.5rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
 .modal h2 { margin: 0; text-align: center; font-size: 1.3rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
 .muted { color: var(--muted); margin: 0; font-size: .95rem; }
 .center { text-align: center; }
@@ -283,3 +288,10 @@ a.btn { display: block; text-align: center; text-decoration: none; }
 /* The hidden attribute must win over the display set on .music */
 [hidden] { display: none !important; }
 .modal:focus { outline: none; }
+
+/* Allura (SIL Open Font License) for the bride and groom: its capital letters (N, A, Y ...) are clearer than Great Vibes. */
+@font-face {
+    font-family: "Allura"; src: url("fonts/Allura-Regular.ttf") format("truetype");
+    font-weight: 400; font-style: normal; font-display: swap;
+}
+
