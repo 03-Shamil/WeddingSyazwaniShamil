@@ -127,12 +127,13 @@ html.past-cover .corners { opacity: 1; }
 .cover { padding: 3rem 1.5rem; }
 /* Logo (cover.png is 1202x1308) with the names picture under it: about 1.17 x its width tall in all, so the width follows
    the free height and nothing is cropped on short screens. */
-.logo { width: min(100%, 26rem, calc((100dvh - var(--tabbar-h) - 14.5rem) * .855)); }
+.logo { width: min(100%, 22.2rem, calc((100dvh - var(--tabbar-h) - 14.5rem) * .732)); }
 .walimah { font-family: "Great Vibes", "Brush Script MT", cursive; font-size: 2.8rem; line-height: 1.1; color: var(--accent-dark); margin: 0; }
 .logo img { display: block; width: 100%; height: auto; }
 /* margin-top is a % of the logo width: -6% pulls the names up into the empty strip under the divider.
    The filter deepens the gold to match the Arabic lettering (try .7 for darker, .9 for lighter). */
-.logo .logo-names { width: 64%; margin: -6% 0 0 22.1%; filter: brightness(.8) saturate(1.15); }
+.logo .logo-names { width: 74.8%; margin: -7% 0 0 14.3%; filter: brightness(.8) saturate(1.15); }
+.cover-hijri { font-family: Georgia, serif; letter-spacing: .35em; color: var(--accent-dark); margin: 0 0 .2rem; }
 .cover-date { font-family: Georgia, serif; letter-spacing: .35em; color: var(--accent-dark); margin: 0; }
 
 /* Reveal: the content fades in when a page scrolls into view and out again when it leaves (and the cover's frame fades in).

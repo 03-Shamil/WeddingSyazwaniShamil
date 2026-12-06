@@ -56,6 +56,7 @@
         <img src="cover.png" alt="${esc(`Wedding invitation of ${title}, ${dotDate(wedding)}`)}">
         <img class="logo-names" src="cover-names.png" alt="Shamil &amp; Syazwani">
     </div>
+    ${C.hijriDate ? `<p class="cover-hijri">${esc(C.hijriDate)}</p>` : ""}
     <p class="cover-date">${dotDate(wedding)}</p>
 </section>`;
 
@@ -81,6 +82,7 @@
 <section class="page" id="p3">
     <p class="label">Tarikh</p>
     <p class="big">${dayName(wedding)}</p>
+    ${C.hijriLong ? `<p class="lead">${esc(C.hijriLong)}</p>` : ""}
     <p class="lead">${longDate(wedding)}</p>
     ${divider}
     <p class="label">Masa</p>
